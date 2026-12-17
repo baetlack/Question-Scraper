@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>题库抓取工具 · 本地演示</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui,sans-serif;background:#eef2f7;color:#18263b;margin:0;padding:30px}main{max-width:760px;margin:auto;background:white;border:1px solid #dbe3ed;border-radius:12px;padding:28px}h1{font-size:24px;margin:0}small{color:#52667e}.badge{display:inline-block;background:#e5efff;color:#2455a4;padding:3px 10px;border-radius:6px}.question-stem{font-size:20px;margin:20px 0}button,input,textarea{font:inherit}button{padding:9px 16px;margin:6px 6px 6px 0;border:1px solid #b3c2d3;border-radius:6px;background:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}.option-item{display:block;text-align:left;width:100%}.option-item[aria-pressed=true]{background:#e5efff;border-color:#2455a4}.next-btn{background:#2455a4;color:white}.answer-panel{background:#edf7ee;padding:16px;border-radius:8px;margin:15px 0}input,textarea{padding:8px;width:100%;border:1px solid #b3c2d3;border-radius:6px}img{display:block;margin-top:10px;width:180px;max-width:100%}
+</style></head>
+<body><main>
+<h1>题库抓取工具 · 本地演示</h1><small>原创练习数据；无需账号，不连接真实题库。选择题点击选项后可显示参考答案。</small><hr>
+<div id="position"></div><p id="type" class="badge"></p><div class="question-stem" id="stem"></div>
+<div id="options"></div><button id="reveal">查看答案</button>
+<section class="answer-panel" id="panel" hidden><div class="correct-answer" id="answer"></div><div class="answer-analysis" id="analysis"></div></section>
+<button id="prev">上一题</button><button id="next" class="next-btn">下一题</button><button id="reset">回到第 1 题</button>
+</main>
+<script>
+const questions = [
+ {type:'单选题',stem:'2 + 3 等于多少？',options:['A. 4','B. 5','C. 6'],answer:'B',analysis:'2 + 3 = 5。'},
+ {type:'多选题',stem:'以下哪些数是偶数？',options:['A. 2','B. 3','C. 4','D. 5'],answer:'AC',analysis:'2 和 4 都是偶数。'},
+ {type:'判断题',stem:'图中的正方形有四条边。',image:true,options:['正确','错误'],answer:'正确',analysis:'正方形有四条等长边。'},
+ {type:'填空题',stem:'计算下列式子的值：',formula:true,answer:'13',analysis:'4 + 9 = 13。'},
+ {type:'简答题',stem:'简述节约用水的一种方法。',answer:'随手关闭水龙头。',analysis:'合理的节水方法均可。'}
+];
+let i=0; const $=id=>document.getElementById(id);
+function reveal(){const q=questions[i];$('answer').textContent='正确答案：'+q.answer;$('analysis').textContent='答案解析：'+q.analysis;$('panel').hidden=false;}
+function render(){const q=questions[i];$('position').textContent=`第 ${i+1} / ${questions.length} 题`;$('type').textContent=q.type;$('stem').textContent=q.stem;$('options').replaceChildren();$('panel').hidden=true;$('answer').textContent='';$('analysis').textContent='';
+ if(q.image){const img=document.createElement('img');img.src='square.svg';img.alt='蓝色正方形示意图';$('stem').append(img);}
+ if(q.formula){const span=document.createElement('span');span.setAttribute('data-latex','2^{2}+3^{2}');span.textContent=' 2² + 3²';$('stem').append(span);}
+ if(q.options){q.options.forEach(text=>{const b=document.createElement('button');b.className='option-item';b.textContent=text;b.onclick=()=>{b.setAttribute('aria-pressed','true');if(q.type!=='多选题')reveal();};$('options').append(b);});}
+ else{const field=document.createElement(q.type==='填空题'?'input':'textarea');field.placeholder='可填写，也可直接查看参考答案';$('options').append(field);}
+ $('prev').disabled=i===0;$('next').disabled=i===questions.length-1;}
+$('reveal').onclick=reveal;$('prev').onclick=()=>{if(i>0){i--;render();}};$('next').onclick=()=>{if(i<questions.length-1){i++;render();}};$('reset').onclick=()=>{i=0;render();};render();
+</script></body></html>
