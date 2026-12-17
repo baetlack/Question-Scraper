@@ -1,0 +1,65 @@
+name: Windows EXE build
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish v7.0 release after successful build
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Check Python syntax and driver selection
+        run: |
+          python -m compileall -q main.py scraper.py chrome_env.py driver_manager.py setup_windows.py installer.py build_exe.py demo/serve.py
+          python -m unittest discover -s tests -v
+      - name: Prepare Windows offline wheels
+        run: python setup_windows.py download
+      - name: Build from downloaded wheels
+        env:
+          QS_OFFLINE: '1'
+        run: python setup_windows.py build
+      - name: Upload release ZIP and SHA-256 for manual testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: Question-Scraper-Windows-x64
+          path: |
+            dist/Question-Scraper-v7.0-Windows-x64.zip
+            dist/Question-Scraper-v7.0-Windows-x64.sha256
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload offline Python dependency wheels
+        uses: actions/upload-artifact@v4
+        with:
+          name: Question-Scraper-wheelhouse-py311-win64
+          path: wheelhouse/
+          if-no-files-found: error
+          retention-days: 14
+  release:
+    if: ${{ inputs.publish_release && github.ref == 'refs/heads/main' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Question-Scraper-Windows-x64
+          path: release
+      - name: Publish v7.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v7.0 release/Question-Scraper-v7.0-Windows-x64.zip release/Question-Scraper-v7.0-Windows-x64.sha256 --target "$GITHUB_SHA" --title "v7.0 能力增强版" --notes "AI 生成的 Windows x64 题库整理工具。支持断点续抓、实时预览、图片与公式提取以及 Excel/Word/JSON 导出。解压后运行 EXE，需要安装 Google Chrome。仅用于获授权的练习题库。"
