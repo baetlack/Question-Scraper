@@ -1,0 +1,38 @@
+# Python / local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+# Build products
+build/
+dist/
+*.spec
+*.exe
+# Private local settings, logs, and exported question bank data
+.env
+.env.*
+config.json
+logs/
+*.log
+*.autosave_tmp.*
+.write_test.tmp
+_题库抓取断点*.json
+题库抓取结果/
+题库_*.xlsx
+题库_*.docx
+题库_*.json
+题库_*_media/
+题库_*_错误日志.txt
+results/
+output/
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local extracted driver and downloaded Python wheels
+/drivers/chromedriver-win64/
+/wheelhouse/
+/.wheelhouse-*/
