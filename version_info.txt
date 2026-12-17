@@ -1,0 +1,31 @@
+# UTF-8 text is intentionally represented with Unicode escapes.
+VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(7, 0, 0, 0),
+    prodvers=(7, 0, 0, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo([
+      StringTable(
+        u'080404B0',
+        [
+          StringStruct(u'CompanyName', u'\u660a\u7080BAETLACK'),
+          StringStruct(u'FileDescription', u'\u9898\u5e93\u6293\u53d6\u5de5\u5177 GUI'),
+          StringStruct(u'FileVersion', u'7.0.0.0'),
+          StringStruct(u'InternalName', u'\u9898\u5e93\u6293\u53d6\u5de5\u5177'),
+          StringStruct(u'LegalCopyright', u'Copyright \xa9 \u660a\u7080BAETLACK'),
+          StringStruct(u'OriginalFilename', u'\u9898\u5e93\u6293\u53d6\u5de5\u5177.exe'),
+          StringStruct(u'ProductName', u'\u9898\u5e93\u6293\u53d6\u5de5\u5177'),
+          StringStruct(u'ProductVersion', u'7.0 Capability Enhanced')
+        ]
+      )
+    ]),
+    VarFileInfo([VarStruct(u'Translation', [2052, 1200])])
+  ]
+)
